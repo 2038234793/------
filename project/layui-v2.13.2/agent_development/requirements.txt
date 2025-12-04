@@ -1,0 +1,1 @@
+# 智能体开发依赖\nlangchain\npydantic\npython-dotenv\nopenai\ntiktoken\npytest\nfastapi\nuvicorn\nrequests\npandas\nnumpy\ntransformers

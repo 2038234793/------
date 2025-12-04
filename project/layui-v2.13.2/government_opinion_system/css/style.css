@@ -1,0 +1,161 @@
+/* 登录页面背景 */
+.login-bg {
+    background: #f5f7fa;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+/* 登录容器 */
+.login-container {
+    width: 100%;
+    max-width: 420px;
+    padding: 0 20px;
+}
+
+/* 登录框 */
+.login-box {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.login-box:hover {
+    box-shadow: 0 4px 20px 0 rgba(0, 0, 0, 0.15);
+}
+
+/* 登录头部 */
+.login-header {
+    background: linear-gradient(135deg, #1e88e5 0%, #2196f3 100%);
+    color: white;
+    padding: 30px 20px;
+    text-align: center;
+}
+
+.login-header h2 {
+    margin: 0 0 10px 0;
+    font-size: 20px;
+    font-weight: 500;
+}
+
+.login-header p {
+    margin: 0;
+    font-size: 14px;
+    opacity: 0.9;
+}
+
+/* 登录主体 */
+.login-body {
+    padding: 30px 20px;
+}
+
+/* 输入框组 */
+.layui-input-group {
+    position: relative;
+}
+
+.layui-input-prefix {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #999;
+}
+
+.layui-input {
+    padding-left: 35px !important;
+    height: 42px !important;
+    border-radius: 4px;
+    transition: all 0.3s ease;
+}
+
+.layui-input:focus {
+    border-color: #1e88e5;
+    box-shadow: 0 0 0 2px rgba(30, 136, 229, 0.1);
+}
+
+/* 表单项目间距 */
+.layui-form-item {
+    margin-bottom: 20px;
+}
+
+/* 记住我 */
+.layui-form-checkbox[lay-skin="primary"] span {
+    color: #666;
+}
+
+/* 登录按钮 */
+.layui-btn {
+    height: 42px;
+    font-size: 16px;
+    border-radius: 4px;
+    transition: all 0.3s ease;
+}
+
+.layui-btn-primary:hover {
+    border-color: #1e88e5;
+    color: #1e88e5;
+}
+
+.layui-btn-normal {
+    background: #1e88e5;
+}
+
+.layui-btn-normal:hover {
+    background: #1976d2;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .login-container {
+        padding: 0 15px;
+    }
+    
+    .login-box {
+        border-radius: 6px;
+    }
+    
+    .login-header {
+        padding: 25px 15px;
+    }
+    
+    .login-header h2 {
+        font-size: 18px;
+    }
+    
+    .login-body {
+        padding: 25px 15px;
+    }
+}
+
+/* 动画效果 */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.login-box {
+    animation: fadeIn 0.5s ease-out;
+}
+
+/* 错误提示 */
+.error-message {
+    color: #f56c6c;
+    font-size: 12px;
+    margin-top: 5px;
+    display: none;
+}
+
+/* 加载动画 */
+.loading {
+    display: none;
+}
+
+.layui-btn.layui-btn-disabled {
+    opacity: 0.6;
+}

@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ article.title }}{% endblock %}
+
+{% block content %}
+    <article class="card mb-4">
+        <div class="card-body">
+            <h1 class="card-title">{{ article.title }}</h1>
+            <div class="card-subtitle mb-2 text-muted">
+                <span>来源：{{ article.source }}</span> | 
+                <span>发布时间：{{ article.publish_time.strftime('%Y-%m-%d %H:%M:%S') }}</span>
+            </div>
+            <hr>
+            <div class="article-content">
+                {{ article.content|safe }}
+            </div>
+            
+            {% if article.sentiment_analysis %}
+                <div class="mt-4">
+                    <h5>情感分析</h5>
+                    <div class="sentiment-badge">
+                        {% if article.sentiment_analysis.label == '积极' %}
+                            <span class="badge bg-success">积极</span>
+                        {% elif article.sentiment_analysis.label == '中性' %}
+                            <span class="badge bg-warning">中性</span>
+                        {% else %}
+                            <span class="badge bg-danger">消极</span>
+                        {% endif %}
+                        <span class="ml-2">置信度：{{ "%.2f"|format(article.sentiment_analysis.score) }}</span>
+                    </div>
+                </div>
+            {% endif %}
+            
+            {% if article.topics %}
+                <div class="mt-4">
+                    <h5>相关主题</h5>
+                    <div class="tags">
+                        {% for topic in article.topics %}
+                            <span class="badge bg-secondary">#{{ topic.name }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </article>
+    
+    <a href="{{ url_for('views.articles') }}" class="btn btn-primary">返回文章列表</a>
+{% endblock %}

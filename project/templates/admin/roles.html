@@ -1,0 +1,363 @@
+{% extends 'admin/admin.html' %}
+{% block title %}角色管理{% endblock %}
+{% block content_title %}角色管理{% endblock %}
+{% block content_header_actions %}
+<button class="layui-btn add-btn" id="addRoleBtn">
+    <i class="layui-icon layui-icon-add-1"></i> 添加角色
+</button>
+{% endblock %}
+{% block content %}
+                
+                <!-- 搜索表单 -->
+                <div class="search-form">
+                    <div class="layui-input-inline">
+                        <input type="text" name="keyword" placeholder="角色名称" class="layui-input">
+                    </div>
+                    <button class="layui-btn layui-btn-warm" id="searchBtn">
+                        <i class="layui-icon layui-icon-search"></i> 搜索
+                    </button>
+                    <button class="layui-btn layui-btn-primary" id="resetBtn">
+                        <i class="layui-icon layui-icon-refresh"></i> 重置
+                    </button>
+                </div>
+                
+                <!-- 角色列表表格 -->
+                <table class="layui-hide" id="roleTable" lay-filter="roleTable"></table>
+            </div>
+        </div>
+    </div>
+
+    <!-- 添加/编辑角色弹窗 -->
+    <div id="roleModal" style="display: none;">
+        <form class="layui-form" lay-filter="roleForm">
+            <input type="hidden" name="id">
+            <div class="layui-form-item">
+                <label class="layui-form-label">角色名称</label>
+                <div class="layui-input-block">
+                    <input type="text" name="name" lay-verify="required" placeholder="请输入角色名称" class="layui-input" id="roleName">
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">角色描述</label>
+                <div class="layui-input-block">
+                    <textarea name="description" lay-verify="required" placeholder="请输入角色描述" class="layui-textarea"></textarea>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- 修改密码弹窗 -->
+    <div id="passwordModal" style="display: none;">
+        <form class="layui-form" lay-filter="passwordForm">
+            <div class="layui-form-item">
+                <label class="layui-form-label">原密码</label>
+                <div class="layui-input-block">
+                    <input type="password" name="old_password" lay-verify="required" placeholder="请输入原密码" class="layui-input">
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">新密码</label>
+                <div class="layui-input-block">
+                    <input type="password" name="new_password" lay-verify="required|pass" placeholder="请输入新密码" class="layui-input">
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">确认密码</label>
+                <div class="layui-input-block">
+                    <input type="password" name="confirm_password" lay-verify="required|confirmPass" placeholder="请确认新密码" class="layui-input">
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- 引入LayUI JS -->
+    <script src="https://cdn.jsdelivr.net/npm/layui@2.8.18/dist/layui.js"></script>
+    <script>
+        // 初始化layui组件
+        layui.use(['element', 'layer', 'form', 'table'], function() {
+            var element = layui.element;
+            var layer = layui.layer;
+            var form = layui.form;
+            var table = layui.table;
+            var roleModal = null;
+            var passwordModal = null;
+            
+            // 初始化角色表格
+            var roleTable = table.render({
+                elem: '#roleTable',
+                height: 'full-200',
+                url: '/api/roles', // 实际应使用API接口获取数据
+                page: true,
+                limit: 10,
+                limits: [10, 20, 30, 50],
+                cols: [[
+                    {type: 'checkbox', fixed: 'left'},
+                    {field: 'id', title: 'ID', width: 80, sort: true},
+                    {field: 'name', title: '角色名称', width: 150},
+                    {field: 'description', title: '角色描述', minWidth: 300},
+                    {field: 'user_count', title: '用户数量', width: 100, sort: true},
+                    {field: 'created_at', title: '创建时间', width: 180},
+                    {fixed: 'right', title: '操作', width: 150, align: 'center', toolbar: '#roleBar'}
+                ]],
+                data: [
+                    // 模拟数据
+                    {% for role in roles %}
+                    {
+                        id: {{ role.id }},
+                        name: '{{ role.name }}',
+                        description: '{{ role.description }}',
+                        user_count: {{ role.users|length }},
+                        created_at: '{{ role.created_at.strftime('%Y-%m-%d %H:%M:%S') if role.created_at else '' }}'
+                    },
+                    {% endfor %}
+                ],
+                done: function(res, curr, count) {
+                    // 表格渲染完成回调
+                }
+            });
+            
+            // 工具条事件
+            table.on('tool(roleTable)', function(obj) {
+                var data = obj.data;
+                if (obj.event === 'edit') {
+                    // 编辑角色
+                    editRole(data);
+                } else if (obj.event === 'delete') {
+                    // 删除角色
+                    deleteRole(data.id);
+                }
+            });
+            
+            // 添加角色按钮点击事件
+            document.getElementById('addRoleBtn').onclick = function() {
+                addRole();
+            };
+            
+            // 修改密码按钮点击事件
+            document.getElementById('changePassword').onclick = function() {
+                changePassword();
+            };
+            
+            // 搜索按钮点击事件
+            document.getElementById('searchBtn').onclick = function() {
+                // 执行搜索
+                var keyword = document.querySelector('input[name="keyword"]').value;
+                
+                table.reload('roleTable', {
+                    where: {
+                        keyword: keyword
+                    },
+                    page: {
+                        curr: 1 // 重新从第1页开始
+                    }
+                });
+            };
+            
+            // 重置按钮点击事件
+            document.getElementById('resetBtn').onclick = function() {
+                document.querySelector('input[name="keyword"]').value = '';
+            };
+            
+            // 添加角色函数
+            function addRole() {
+                // 重置表单
+                form.val('roleForm', {
+                    id: '',
+                    name: '',
+                    description: ''
+                });
+                
+                document.getElementById('roleName').disabled = false;
+                
+                // 打开弹窗
+                roleModal = layer.open({
+                    type: 1,
+                    title: '添加角色',
+                    area: ['450px', '300px'],
+                    content: document.getElementById('roleModal'),
+                    btn: ['确认添加', '取消'],
+                    yes: function(index) {
+                        // 验证表单
+                        form.on('submit(roleSubmit)', function(data) {
+                            // 提交数据到后端
+                            fetch('/admin/api/roles', {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json'
+                                },
+                                body: JSON.stringify(data.field)
+                            })
+                            .then(response => response.json())
+                            .then(result => {
+                                if (result.code === 0) {
+                                    layer.msg(result.msg, {icon: 1});
+                                    layer.close(index);
+                                    table.reload('roleTable'); // 重新加载表格
+                                } else {
+                                    layer.msg(result.msg, {icon: 2});
+                                }
+                            })
+                            .catch(error => {
+                                layer.msg('网络错误，请重试', {icon: 2});
+                            });
+                            return false;
+                        });
+                        document.getElementById('roleModal').querySelector('form').onsubmit();
+                    }
+                });
+            }
+            
+            // 编辑角色函数
+            function editRole(role) {
+                // 填充表单数据
+                form.val('roleForm', {
+                    id: role.id,
+                    name: role.name,
+                    description: role.description
+                });
+                
+                // 管理员角色不允许修改名称
+                if (role.id === 1) {
+                    document.getElementById('roleName').disabled = true;
+                } else {
+                    document.getElementById('roleName').disabled = false;
+                }
+                
+                // 打开弹窗
+                roleModal = layer.open({
+                    type: 1,
+                    title: '编辑角色',
+                    area: ['450px', '300px'],
+                    content: document.getElementById('roleModal'),
+                    btn: ['确认更新', '取消'],
+                    yes: function(index) {
+                        // 验证表单
+                        form.on('submit(roleSubmit)', function(data) {
+                            // 提交数据到后端
+                            fetch(`/admin/api/roles/${data.field.id}`, {
+                                method: 'PUT',
+                                headers: {
+                                    'Content-Type': 'application/json'
+                                },
+                                body: JSON.stringify(data.field)
+                            })
+                            .then(response => response.json())
+                            .then(result => {
+                                if (result.code === 0) {
+                                    layer.msg(result.msg, {icon: 1});
+                                    layer.close(index);
+                                    table.reload('roleTable'); // 重新加载表格
+                                } else {
+                                    layer.msg(result.msg, {icon: 2});
+                                }
+                            })
+                            .catch(error => {
+                                layer.msg('网络错误，请重试', {icon: 2});
+                            });
+                            return false;
+                        });
+                        document.getElementById('roleModal').querySelector('form').onsubmit();
+                    }
+                });
+            }
+            
+            // 删除角色函数
+            function deleteRole(roleId) {
+                // 不允许删除管理员角色
+                if (roleId === 1) {
+                    layer.msg('不能删除管理员角色', {icon: 2});
+                    return;
+                }
+                
+                layer.confirm('确定要删除该角色吗？删除角色后，相关用户将无法正常使用系统！', {
+                    icon: 3,
+                    title: '确认删除'
+                }, function(index) {
+                    // 发送删除请求
+                    fetch(`/admin/api/roles/${roleId}`, {
+                        method: 'DELETE'
+                    })
+                    .then(response => response.json())
+                    .then(result => {
+                        if (result.code === 0) {
+                            layer.msg(result.msg, {icon: 1});
+                            table.reload('roleTable'); // 重新加载表格
+                        } else {
+                            layer.msg(result.msg, {icon: 2});
+                        }
+                    })
+                    .catch(error => {
+                        layer.msg('网络错误，请重试', {icon: 2});
+                    });
+                    layer.close(index);
+                });
+            }
+            
+            // 修改密码函数
+            function changePassword() {
+                // 重置表单
+                form.val('passwordForm', {
+                    old_password: '',
+                    new_password: '',
+                    confirm_password: ''
+                });
+                
+                // 打开弹窗
+                passwordModal = layer.open({
+                    type: 1,
+                    title: '修改密码',
+                    area: ['400px', '350px'],
+                    content: document.getElementById('passwordModal'),
+                    btn: ['确认修改', '取消'],
+                    yes: function(index) {
+                        // 验证表单
+                        form.on('submit(passwordSubmit)', function(data) {
+                            // 提交数据到后端API
+                            fetch('/api/users/change-password', {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json'
+                                },
+                                body: JSON.stringify(data.field)
+                            })
+                            .then(response => response.json())
+                            .then(result => {
+                                if (result.code === 0) {
+                                    layer.msg(result.msg, {icon: 1});
+                                    layer.close(index);
+                                } else {
+                                    layer.msg(result.msg, {icon: 2});
+                                }
+                            })
+                            .catch(error => {
+                                layer.msg('网络错误，请重试', {icon: 2});
+                            });
+                            return false;
+                        });
+                        document.getElementById('passwordModal').querySelector('form').onsubmit();
+                    }
+                });
+            }
+            
+            // 密码验证规则
+            form.verify({
+                pass: [/^[\S]{6,16}$/, '密码必须6到16位，且不能出现空格'],
+                confirmPass: function(value) {
+                    var newPassword = document.querySelector('input[name="new_password"]').value;
+                    if (value !== newPassword) {
+                        return '两次输入的密码不一致';
+                    }
+                }
+            });
+        });
+    </script>
+    
+    <!-- 表格操作按钮模板 -->
+    <script type="text/html" id="roleBar">
+        <a class="layui-btn layui-btn-xs" lay-event="edit">编辑</a>
+        {{# 管理员角色不允许删除 #}}
+        {{# if(d.id != 1) { #}}
+        <a class="layui-btn layui-btn-danger layui-btn-xs" lay-event="delete">删除</a>
+        {{# } #}}
+    </script>
+{% endblock %}

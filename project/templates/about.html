@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block title %}关于我们{% endblock %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-md-8">
+            <h1>关于舆情处理系统</h1>
+            <p class="lead">舆情处理系统是一个用于收集、分析和管理网络舆情信息的平台。</p>
+            <hr>
+            
+            <h2>系统功能</h2>
+            <ul>
+                <li><strong>舆情监控</strong>：实时监控各类网络平台的舆情信息</li>
+                <li><strong>情感分析</strong>：对文章内容进行情感倾向分析</li>
+                <li><strong>主题提取</strong>：自动识别文章的核心主题</li>
+                <li><strong>数据可视化</strong>：通过图表展示舆情数据的统计信息</li>
+                <li><strong>用户管理</strong>：支持多角色用户权限管理</li>
+            </ul>
+            
+            <h2>技术栈</h2>
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>后端</h5>
+                    <ul>
+                        <li>Python 3</li>
+                        <li>Flask Web框架</li>
+                        <li>SQLAlchemy ORM</li>
+                        <li>SQLite/MySQL 数据库</li>
+                    </ul>
+                </div>
+                <div class="col-md-6">
+                    <h5>前端</h5>
+                    <ul>
+                        <li>HTML5 / CSS3</li>
+                        <li>Bootstrap 5</li>
+                        <li>JavaScript</li>
+                        <li>Chart.js（数据可视化）</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <h2>联系我们</h2>
+            <p>如果您对系统有任何建议或问题，欢迎联系我们：</p>
+            <p>邮箱：contact@yuqing-system.com</p>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5>系统版本</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>版本号：</strong>1.0.0</p>
+                    <p><strong>发布日期：</strong>2023-06-01</p>
+                    <p><strong>更新日志：</strong></p>
+                    <ul class="list-unstyled">
+                        <li>• 初始版本发布</li>
+                        <li>• 实现基础舆情监控功能</li>
+                        <li>• 添加情感分析模块</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

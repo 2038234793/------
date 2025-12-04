@@ -1,0 +1,392 @@
+{% extends 'admin/admin.html' %}
+{% block title %}用户管理{% endblock %}
+{% block content_title %}用户管理{% endblock %}
+{% block content_header_actions %}
+<button class="layui-btn add-btn" id="addUserBtn">
+    <i class="layui-icon layui-icon-add-1"></i> 添加用户
+</button>
+{% endblock %}
+{% block content %}
+                
+                <!-- 搜索表单 -->
+                <div class="search-form">
+                    <div class="layui-input-inline">
+                        <input type="text" name="keyword" placeholder="用户名/真实姓名" class="layui-input">
+                    </div>
+                    <div class="layui-input-inline">
+                        <select name="role_id">
+                            <option value="">所有角色</option>
+                            {% for role in roles %}
+                            <option value="{{ role.id }}">{{ role.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button class="layui-btn layui-btn-warm" id="searchBtn">
+                        <i class="layui-icon layui-icon-search"></i> 搜索
+                    </button>
+                    <button class="layui-btn layui-btn-primary" id="resetBtn">
+                        <i class="layui-icon layui-icon-refresh"></i> 重置
+                    </button>
+                </div>
+                
+                <!-- 用户列表表格 -->
+                <table class="layui-hide" id="userTable" lay-filter="userTable"></table>
+            </div>
+        </div>
+    </div>
+
+    <!-- 添加/编辑用户弹窗 -->
+    <div id="userModal" style="display: none;">
+        <form class="layui-form" lay-filter="userForm">
+            <input type="hidden" name="id">
+            <div class="layui-form-item">
+                <label class="layui-form-label">用户名</label>
+                <div class="layui-input-block">
+                    <input type="text" name="username" lay-verify="required" placeholder="请输入用户名" class="layui-input" id="username">
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">真实姓名</label>
+                <div class="layui-input-block">
+                    <input type="text" name="real_name" lay-verify="required" placeholder="请输入真实姓名" class="layui-input">
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">邮箱</label>
+                <div class="layui-input-block">
+                    <input type="text" name="email" lay-verify="required|email" placeholder="请输入邮箱" class="layui-input">
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">手机号</label>
+                <div class="layui-input-block">
+                    <input type="text" name="phone" lay-verify="required" placeholder="请输入手机号" class="layui-input">
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">角色</label>
+                <div class="layui-input-block">
+                    <select name="role_id" lay-verify="required">
+                        {% for role in roles %}
+                        <option value="{{ role.id }}">{{ role.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="layui-form-item password-item">
+                <label class="layui-form-label">密码</label>
+                <div class="layui-input-block">
+                    <input type="password" name="password" lay-verify="required|pass" placeholder="请输入密码" class="layui-input">
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- 修改密码弹窗 -->
+    <div id="passwordModal" style="display: none;">
+        <form class="layui-form" lay-filter="passwordForm">
+            <div class="layui-form-item">
+                <label class="layui-form-label">原密码</label>
+                <div class="layui-input-block">
+                    <input type="password" name="old_password" lay-verify="required" placeholder="请输入原密码" class="layui-input">
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">新密码</label>
+                <div class="layui-input-block">
+                    <input type="password" name="new_password" lay-verify="required|pass" placeholder="请输入新密码" class="layui-input">
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">确认密码</label>
+                <div class="layui-input-block">
+                    <input type="password" name="confirm_password" lay-verify="required|confirmPass" placeholder="请确认新密码" class="layui-input">
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- 引入LayUI JS -->
+    <script src="https://cdn.jsdelivr.net/npm/layui@2.8.18/dist/layui.js"></script>
+    <script>
+        // 初始化layui组件
+        layui.use(['element', 'layer', 'form', 'table'], function() {
+            var element = layui.element;
+            var layer = layui.layer;
+            var form = layui.form;
+            var table = layui.table;
+            var userModal = null;
+            var passwordModal = null;
+            
+            // 初始化用户表格
+            var userTable = table.render({
+                elem: '#userTable',
+                height: 'full-200',
+                url: '/api/users', // 实际应使用API接口获取数据
+                page: true,
+                limit: 10,
+                limits: [10, 20, 30, 50],
+                cols: [[
+                    {type: 'checkbox', fixed: 'left'},
+                    {field: 'id', title: 'ID', width: 80, sort: true},
+                    {field: 'username', title: '用户名', width: 120},
+                    {field: 'real_name', title: '真实姓名', width: 120},
+                    {field: 'email', title: '邮箱', width: 180},
+                    {field: 'phone', title: '手机号', width: 120},
+                    {field: 'role_name', title: '角色', width: 100},
+                    {field: 'created_at', title: '创建时间', width: 180},
+                    {field: 'last_login', title: '最后登录', width: 180},
+                    {fixed: 'right', title: '操作', width: 150, align: 'center', toolbar: '#userBar'}
+                ]],
+                data: [
+                    // 模拟数据
+                    {% for user in users %}
+                    {
+                        id: {{ user.id }},
+                        username: '{{ user.username }}',
+                        real_name: '{{ user.real_name }}',
+                        email: '{{ user.email }}',
+                        phone: '{{ user.phone }}',
+                        role_name: '{{ user.role.name }}',
+                        created_at: '{{ user.created_at.strftime('%Y-%m-%d %H:%M:%S') if user.created_at else '' }}',
+                        last_login: '{{ user.last_login.strftime('%Y-%m-%d %H:%M:%S') if user.last_login else '' }}'
+                    },
+                    {% endfor %}
+                ],
+                done: function(res, curr, count) {
+                    // 表格渲染完成回调
+                }
+            });
+            
+            // 工具条事件
+            table.on('tool(userTable)', function(obj) {
+                var data = obj.data;
+                if (obj.event === 'edit') {
+                    // 编辑用户
+                    editUser(data);
+                } else if (obj.event === 'delete') {
+                    // 删除用户
+                    deleteUser(data.id);
+                }
+            });
+            
+            // 添加用户按钮点击事件
+            document.getElementById('addUserBtn').onclick = function() {
+                addUser();
+            };
+            
+            // 修改密码按钮点击事件
+            document.getElementById('changePassword').onclick = function() {
+                changePassword();
+            };
+            
+            // 搜索按钮点击事件
+            document.getElementById('searchBtn').onclick = function() {
+                // 执行搜索
+                var keyword = document.querySelector('input[name="keyword"]').value;
+                var role_id = document.querySelector('select[name="role_id"]').value;
+                
+                table.reload('userTable', {
+                    where: {
+                        keyword: keyword,
+                        role_id: role_id
+                    },
+                    page: {
+                        curr: 1 // 重新从第1页开始
+                    }
+                });
+            };
+            
+            // 重置按钮点击事件
+            document.getElementById('resetBtn').onclick = function() {
+                document.querySelector('input[name="keyword"]').value = '';
+                document.querySelector('select[name="role_id"]').value = '';
+                form.render(); // 重新渲染表单
+            };
+            
+            // 添加用户函数
+            function addUser() {
+                // 重置表单
+                form.val('userForm', {
+                    id: '',
+                    username: '',
+                    real_name: '',
+                    email: '',
+                    phone: '',
+                    role_id: '',
+                    password: ''
+                });
+                
+                // 显示密码输入框
+                document.querySelector('.password-item').style.display = 'block';
+                document.getElementById('username').disabled = false;
+                
+                // 打开弹窗
+                userModal = layer.open({
+                    type: 1,
+                    title: '添加用户',
+                    area: ['500px', '450px'],
+                    content: document.getElementById('userModal'),
+                    btn: ['确认添加', '取消'],
+                    yes: function(index) {
+                        // 验证表单
+                        form.on('submit(userSubmit)', function(data) {
+                            // 提交数据到后端
+                            fetch('/admin/api/users', {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json'
+                                },
+                                body: JSON.stringify(data.field)
+                            })
+                            .then(response => response.json())
+                            .then(result => {
+                                if (result.code === 0) {
+                                    layer.msg(result.msg, {icon: 1});
+                                    layer.close(index);
+                                    table.reload('userTable'); // 重新加载表格
+                                } else {
+                                    layer.msg(result.msg, {icon: 2});
+                                }
+                            })
+                            .catch(error => {
+                                layer.msg('网络错误，请重试', {icon: 2});
+                            });
+                            return false;
+                        });
+                        document.getElementById('userModal').querySelector('form').onsubmit();
+                    }
+                });
+            }
+            
+            // 编辑用户函数
+            function editUser(user) {
+                // 填充表单数据
+                form.val('userForm', {
+                    id: user.id,
+                    username: user.username,
+                    real_name: user.real_name,
+                    email: user.email,
+                    phone: user.phone,
+                    role_id: user.role_id || ''
+                });
+                
+                // 隐藏密码输入框（编辑时可选修改密码）
+                document.querySelector('.password-item').style.display = 'none';
+                document.getElementById('username').disabled = true;
+                
+                // 打开弹窗
+                userModal = layer.open({
+                    type: 1,
+                    title: '编辑用户',
+                    area: ['500px', '450px'],
+                    content: document.getElementById('userModal'),
+                    btn: ['确认更新', '取消'],
+                    yes: function(index) {
+                        // 验证表单
+                        form.on('submit(userSubmit)', function(data) {
+                            // 提交数据到后端
+                            fetch(`/admin/api/users/${data.field.id}`, {
+                                method: 'PUT',
+                                headers: {
+                                    'Content-Type': 'application/json'
+                                },
+                                body: JSON.stringify(data.field)
+                            })
+                            .then(response => response.json())
+                            .then(result => {
+                                if (result.code === 0) {
+                                    layer.msg(result.msg, {icon: 1});
+                                    layer.close(index);
+                                    table.reload('userTable'); // 重新加载表格
+                                } else {
+                                    layer.msg(result.msg, {icon: 2});
+                                }
+                            })
+                            .catch(error => {
+                                layer.msg('网络错误，请重试', {icon: 2});
+                            });
+                            return false;
+                        });
+                        document.getElementById('userModal').querySelector('form').onsubmit();
+                    }
+                });
+            }
+            
+            // 删除用户函数
+            function deleteUser(userId) {
+                layer.confirm('确定要删除该用户吗？此操作不可恢复！', {
+                    icon: 3,
+                    title: '确认删除'
+                }, function(index) {
+                    // 发送删除请求
+                    fetch(`/admin/api/users/${userId}`, {
+                        method: 'DELETE'
+                    })
+                    .then(response => response.json())
+                    .then(result => {
+                        if (result.code === 0) {
+                            layer.msg(result.msg, {icon: 1});
+                            table.reload('userTable'); // 重新加载表格
+                        } else {
+                            layer.msg(result.msg, {icon: 2});
+                        }
+                    })
+                    .catch(error => {
+                        layer.msg('网络错误，请重试', {icon: 2});
+                    });
+                    layer.close(index);
+                });
+            }
+            
+            // 修改密码函数
+            function changePassword() {
+                // 重置表单
+                form.val('passwordForm', {
+                    old_password: '',
+                    new_password: '',
+                    confirm_password: ''
+                });
+                
+                // 打开弹窗
+                passwordModal = layer.open({
+                    type: 1,
+                    title: '修改密码',
+                    area: ['400px', '350px'],
+                    content: document.getElementById('passwordModal'),
+                    btn: ['确认修改', '取消'],
+                    yes: function(index) {
+                        // 验证表单
+                        form.on('submit(passwordSubmit)', function(data) {
+                            // 提交数据到后端
+                            // 这里应该调用修改密码的API
+                            layer.msg('密码修改成功', {icon: 1});
+                            layer.close(index);
+                            return false;
+                        });
+                        document.getElementById('passwordModal').querySelector('form').onsubmit();
+                    }
+                });
+            }
+            
+            // 密码验证规则
+            form.verify({
+                pass: [/^[\S]{6,16}$/, '密码必须6到16位，且不能出现空格'],
+                confirmPass: function(value) {
+                    var newPassword = document.querySelector('input[name="new_password"]').value;
+                    if (value !== newPassword) {
+                        return '两次输入的密码不一致';
+                    }
+                }
+            });
+        });
+    </script>
+    
+    <!-- 表格操作按钮模板 -->
+    <script type="text/html" id="userBar">
+        <a class="layui-btn layui-btn-xs" lay-event="edit">编辑</a>
+        {% if user.id != 1 %}
+        <a class="layui-btn layui-btn-danger layui-btn-xs" lay-event="delete">删除</a>
+        {% endif %}
+    </script>
+{% endblock %}

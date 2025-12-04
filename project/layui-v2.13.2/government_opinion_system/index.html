@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>政企智能舆情分析报告生成系统 - 登录</title>
+    <!-- 引入layui样式 -->
+    <link rel="stylesheet" href="../layui-v2.13.2/layui/css/layui.css">
+    <!-- 引入自定义样式 -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="login-bg">
+    <div class="login-container">
+        <div class="login-box">
+            <div class="login-header">
+                <h2>政企智能舆情分析报告生成系统</h2>
+                <p>登录系统访问数据分析功能</p>
+            </div>
+            <div class="login-body">
+                <form class="layui-form" id="loginForm">
+                    <div class="layui-form-item">
+                        <div class="layui-input-group">
+                            <div class="layui-input-prefix">
+                                <i class="layui-icon layui-icon-username"></i>
+                            </div>
+                            <input type="text" name="username" id="username" lay-verify="required" 
+                                   placeholder="请输入用户名" class="layui-input">
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+                        <div class="layui-input-group">
+                            <div class="layui-input-prefix">
+                                <i class="layui-icon layui-icon-password"></i>
+                            </div>
+                            <input type="password" name="password" id="password" lay-verify="required" 
+                                   placeholder="请输入密码" class="layui-input">
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+                        <div class="layui-input-inline" style="width: 100%;">
+                            <input type="checkbox" name="remember" lay-skin="primary" title="记住我">
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+                        <button type="submit" class="layui-btn layui-btn-normal layui-btn-fluid" 
+                                lay-submit lay-filter="loginSubmit">
+                            登录
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 引入layui.js -->
+    <script src="../layui-v2.13.2/layui/layui.js"></script>
+    <!-- 引入自定义脚本 -->
+    <script src="js/login.js"></script>
+</body>
+</html>

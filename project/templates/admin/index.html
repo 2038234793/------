@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>后台管理 - 政企智能舆情分析报告生成智能体应用系统</title>
+    <!-- 引入LayUI CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/layui@2.8.18/dist/css/layui.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: "微软雅黑", Arial, sans-serif;
+            background-color: #f2f2f2;
+        }
+        .layui-layout-admin .layui-header {
+            background-color: #393D49;
+            border-bottom: none;
+            height: 60px;
+        }
+        .layui-layout-admin .layui-logo {
+            line-height: 60px;
+            height: 60px;
+            font-size: 18px;
+            color: #fff;
+            background-color: #009688;
+        }
+        .layui-layout-right {
+            line-height: 60px;
+        }
+        .layui-layout-right .layui-nav-item a {
+            color: #fff;
+            font-size: 14px;
+        }
+        .layui-layout-right .layui-nav-item a:hover {
+            background-color: #333;
+        }
+        .layui-side {
+            background-color: #20222A;
+            top: 60px;
+            bottom: 0;
+        }
+        .layui-side-scroll {
+            width: 100%;
+            height: 100%;
+        }
+        .layui-nav-tree {
+            background-color: transparent;
+        }
+        .layui-nav-tree .layui-nav-item a {
+            color: #fff;
+            border-left: 3px solid transparent;
+        }
+        .layui-nav-tree .layui-nav-item a:hover {
+            background-color: #1890FF;
+            border-left-color: #1890FF;
+        }
+        .layui-nav-tree .layui-nav-itemed a {
+            background-color: #1890FF;
+            border-left-color: #1890FF;
+        }
+        .layui-nav-tree .layui-nav-child {
+            background-color: #16171E;
+        }
+        .layui-nav-tree .layui-nav-child a {
+            padding-left: 45px;
+            border-left: none;
+        }
+        .layui-nav-tree .layui-nav-child a:hover {
+            background-color: #333;
+        }
+        .layui-body {
+            top: 60px;
+            padding: 20px;
+            background-color: #f0f2f5;
+        }
+        .admin-content {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 4px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        .admin-welcome {
+            text-align: center;
+            padding: 40px 0;
+        }
+        .admin-welcome h2 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .admin-welcome p {
+            color: #666;
+            font-size: 16px;
+        }
+        .admin-cards {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 30px;
+        }
+        .admin-card {
+            flex: 1;
+            min-width: 200px;
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 4px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        .admin-card h3 {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        .admin-card .card-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #1890FF;
+        }
+        @media screen and (max-width: 768px) {
+            .layui-layout-admin .layui-side {
+                left: -200px;
+            }
+            .layui-layout-admin .layui-body {
+                left: 0;
+            }
+            .admin-cards {
+                flex-direction: column;
+            }
+            .admin-card {
+                min-width: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="layui-layout layui-layout-admin">
+        <!-- 头部导航 -->
+        <div class="layui-header">
+            <div class="layui-logo">政企智能舆情分析报告生成智能体应用系统</div>
+            <ul class="layui-nav layui-layout-right">
+                <li class="layui-nav-item">
+                    <a href="javascript:void(0);">
+                        <i class="layui-icon layui-icon-user-circle"></i>
+                        {{ current_user.real_name }}
+                    </a>
+                    <dl class="layui-nav-child">
+                        <dd><a href="javascript:void(0);" id="changePassword">修改密码</a></dd>
+                        <dd><a href="/auth/logout">退出登录</a></dd>
+                    </dl>
+                </li>
+            </ul>
+        </div>
+        
+        <!-- 侧边栏 -->
+        <div class="layui-side">
+            <div class="layui-side-scroll">
+                <ul class="layui-nav layui-nav-tree" lay-filter="test">
+                    <li class="layui-nav-item layui-nav-itemed">
+                        <a href="javascript:void(0);">
+                            <i class="layui-icon layui-icon-home"></i>
+                            首页
+                        </a>
+                        <dl class="layui-nav-child">
+                            <dd><a href="/">系统首页</a></dd>
+                            <dd class="layui-this"><a href="/admin">后台管理</a></dd>
+                        </dl>
+                    </li>
+                    <li class="layui-nav-item">
+                        <a href="javascript:void(0);">
+                            <i class="layui-icon layui-icon-user"></i>
+                            用户管理
+                        </a>
+                        <dl class="layui-nav-child">
+                            <dd><a href="/admin/users">用户列表</a></dd>
+                            <dd><a href="/admin/roles">角色管理</a></dd>
+                        </dl>
+                    </li>
+                    <li class="layui-nav-item">
+                        <a href="javascript:void(0);">
+                            <i class="layui-icon layui-icon-set"></i>
+                            系统设置
+                        </a>
+                        <dl class="layui-nav-child">
+                            <dd><a href="/admin/settings">基本设置</a></dd>
+                        </dl>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- 主内容区 -->
+        <div class="layui-body">
+            <div class="admin-content">
+                <div class="admin-welcome">
+                    <h2>欢迎使用后台管理系统</h2>
+                    <p>管理员：{{ current_user.real_name }}</p>
+                </div>
+                
+                <div class="admin-cards">
+                    <div class="admin-card">
+                        <h3>用户总数</h3>
+                        <div class="card-value">10</div>
+                    </div>
+                    <div class="admin-card">
+                        <h3>角色总数</h3>
+                        <div class="card-value">2</div>
+                    </div>
+                    <div class="admin-card">
+                        <h3>在线用户</h3>
+                        <div class="card-value">1</div>
+                    </div>
+                    <div class="admin-card">
+                        <h3>系统版本</h3>
+                        <div class="card-value">1.0.0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 修改密码弹窗 -->
+    <div id="passwordModal" style="display: none;">
+        <form class="layui-form" lay-filter="passwordForm">
+            <div class="layui-form-item">
+                <label class="layui-form-label">原密码</label>
+                <div class="layui-input-block">
+                    <input type="password" name="old_password" lay-verify="required" placeholder="请输入原密码" class="layui-input">
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">新密码</label>
+                <div class="layui-input-block">
+                    <input type="password" name="new_password" lay-verify="required|pass" placeholder="请输入新密码" class="layui-input">
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">确认密码</label>
+                <div class="layui-input-block">
+                    <input type="password" name="confirm_password" lay-verify="required|confirmPass" placeholder="请确认新密码" class="layui-input">
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- 引入LayUI JS -->
+    <script src="https://cdn.jsdelivr.net/npm/layui@2.8.18/dist/layui.js"></script>
+    <script>
+        // 初始化layui组件
+        layui.use(['element', 'layer', 'form'], function() {
+            var element = layui.element;
+            var layer = layui.layer;
+            var form = layui.form;
+            
+            // 修改密码按钮点击事件
+            document.getElementById('changePassword').onclick = function() {
+                layer.open({
+                    type: 1,
+                    title: '修改密码',
+                    area: ['400px', '300px'],
+                    content: document.getElementById('passwordModal'),
+                    btn: ['确认修改', '取消'],
+                    yes: function(index) {
+                        // 验证表单
+                        form.on('submit(passwordSubmit)', function(data) {
+                            // 这里可以添加修改密码的逻辑
+                            layer.msg('密码修改成功', {icon: 1});
+                            layer.close(index);
+                            return false;
+                        });
+                        document.getElementById('passwordModal').querySelector('form').onsubmit();
+                    }
+                });
+            };
+            
+            // 密码验证规则
+            form.verify({
+                pass: [/^[\S]{6,16}$/, '密码必须6到16位，且不能出现空格'],
+                confirmPass: function(value) {
+                    var newPassword = document.querySelector('input[name="new_password"]').value;
+                    if (value !== newPassword) {
+                        return '两次输入的密码不一致';
+                    }
+                }
+            });
+            
+            // 侧边栏菜单点击事件
+            element.on('nav(test)', function(elem) {
+                console.log(elem.text());
+            });
+        });
+    </script>
+</body>
+</html>

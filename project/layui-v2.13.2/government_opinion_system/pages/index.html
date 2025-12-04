@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>政企智能舆情分析报告生成系统 - 后台管理</title>
+    <!-- 引入layui样式 -->
+    <link rel="stylesheet" href="../../layui-v2.13.2/layui/css/layui.css">
+    <!-- 引入自定义样式 -->
+    <link rel="stylesheet" href="../css/main.css">
+</head>
+<body class="main-bg">
+    <div class="layui-layout layui-layout-admin">
+        <!-- 顶部导航栏 -->
+        <div class="layui-header">
+            <div class="layui-logo">政企智能舆情分析系统</div>
+            
+            <!-- 顶部右侧导航 -->
+            <ul class="layui-nav layui-layout-right">
+                <li class="layui-nav-item">
+                    <a href="javascript:;">
+                        <i class="layui-icon layui-icon-username"></i>
+                        <span id="currentUsername">用户名</span>
+                    </a>
+                    <dl class="layui-nav-child">
+                        <dd><a href="javascript:;" id="userInfo">个人信息</a></dd>
+                        <dd><a href="javascript:;" id="changePassword">修改密码</a></dd>
+                    </dl>
+                </li>
+                <li class="layui-nav-item">
+                    <a href="javascript:;" id="logout">
+                        <i class="layui-icon layui-icon-logout"></i>
+                        退出
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- 侧边栏导航 -->
+        <div class="layui-side layui-bg-black">
+            <div class="layui-side-scroll">
+                <ul class="layui-nav layui-nav-tree" lay-filter="sidebarNav">
+                    <!-- 首页 -->
+                    <li class="layui-nav-item layui-nav-itemed">
+                        <a href="javascript:;" lay-href="dashboard.html">
+                            <i class="layui-icon layui-icon-home"></i>
+                            <span>仪表盘</span>
+                        </a>
+                    </li>
+                    
+                    <!-- 数据报表 -->
+                    <li class="layui-nav-item">
+                        <a href="javascript:;">
+                            <i class="layui-icon layui-icon-chart"></i>
+                            <span>数据报表</span>
+                        </a>
+                        <dl class="layui-nav-child">
+                            <dd><a href="javascript:;" lay-href="reports/overview.html">数据概览</a></dd>
+                            <dd><a href="javascript:;" lay-href="reports/detail.html">详细报表</a></dd>
+                        </dl>
+                    </li>
+                    
+                    <!-- 报告管理 -->
+                    <li class="layui-nav-item">
+                        <a href="javascript:;">
+                            <i class="layui-icon layui-icon-file-text"></i>
+                            <span>报告管理</span>
+                        </a>
+                        <dl class="layui-nav-child">
+                            <dd><a href="javascript:;" lay-href="reports/list.html">报告列表</a></dd>
+                            <dd><a href="javascript:;" lay-href="reports/generate.html">生成报告</a></dd>
+                        </dl>
+                    </li>
+                    
+                    <!-- 系统设置 - 仅管理员可见 -->
+                    <li class="layui-nav-item admin-only">
+                        <a href="javascript:;">
+                            <i class="layui-icon layui-icon-set"></i>
+                            <span>系统设置</span>
+                        </a>
+                        <dl class="layui-nav-child">
+                            <dd><a href="javascript:;" lay-href="settings/user.html">用户管理</a></dd>
+                            <dd><a href="javascript:;" lay-href="settings/role.html">角色管理</a></dd>
+                            <dd><a href="javascript:;" lay-href="settings/system.html">系统参数</a></dd>
+                        </dl>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 主内容区域 -->
+        <div class="layui-body">
+            <!-- 内容标签页 -->
+            <div class="layui-tab layui-tab-card" lay-filter="mainTab" lay-allowClose="true">
+                <ul class="layui-tab-title">
+                    <li class="layui-this" lay-id="dashboard">仪表盘</li>
+                </ul>
+                <div class="layui-tab-content">
+                    <div class="layui-tab-item layui-show">
+                        <!-- 这里将动态加载内容 -->
+                        <div class="welcome-container">
+                            <h2>欢迎使用政企智能舆情分析报告生成系统</h2>
+                            <p>点击左侧菜单开始操作</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 底部信息 -->
+        <div class="layui-footer">
+            政企智能舆情分析报告生成系统 © 2025 版权所有
+        </div>
+    </div>
+
+    <!-- 引入layui.js -->
+    <script src="../../layui-v2.13.2/layui/layui.js"></script>
+    <!-- 引入自定义脚本 -->
+    <script src="../js/main.js"></script>
+</body>
+</html>

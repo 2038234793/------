@@ -1,0 +1,266 @@
+/* 主页面背景 */
+.main-bg {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+/* 顶部导航栏样式 */
+.layui-header {
+    background: linear-gradient(135deg, #1e88e5 0%, #2196f3 100%);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.layui-logo {
+    font-size: 18px;
+    font-weight: 500;
+    color: white;
+    background: transparent;
+}
+
+.layui-header .layui-nav {
+    background: transparent;
+}
+
+.layui-header .layui-nav-item {
+    margin: 0;
+}
+
+.layui-header .layui-nav-item a {
+    color: white;
+    padding: 0 20px;
+}
+
+.layui-header .layui-nav-item a:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.layui-header .layui-nav-itemed a {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+/* 侧边栏样式 */
+.layui-side {
+    background: #263445;
+}
+
+.layui-nav-tree {
+    background: transparent;
+}
+
+.layui-nav-tree .layui-nav-item {
+    border-left: 3px solid transparent;
+    transition: all 0.3s ease;
+}
+
+.layui-nav-tree .layui-nav-item:hover {
+    border-left-color: #1e88e5;
+    background: #1e2a38;
+}
+
+.layui-nav-tree .layui-nav-item a {
+    color: #e0e0e0;
+    height: 50px;
+    line-height: 50px;
+    font-size: 14px;
+}
+
+.layui-nav-tree .layui-nav-item a:hover {
+    color: #1e88e5;
+    background: #1e2a38;
+}
+
+.layui-nav-tree .layui-nav-itemed > a,
+.layui-nav-tree .layui-nav-itemed > a:hover {
+    color: #1e88e5;
+    background: #1e2a38;
+}
+
+.layui-nav-tree .layui-nav-child {
+    background: #1e2a38;
+}
+
+.layui-nav-tree .layui-nav-child dd {
+    border-left: 3px solid transparent;
+}
+
+.layui-nav-tree .layui-nav-child dd:hover {
+    border-left-color: #1e88e5;
+}
+
+.layui-nav-tree .layui-nav-child dd a:hover {
+    color: #1e88e5;
+    background: #1a2533;
+}
+
+.layui-nav-tree .layui-nav-child dd.layui-this a {
+    color: #1e88e5;
+    background: #1a2533;
+}
+
+/* 主内容区域 */
+.layui-body {
+    background: #f0f2f5;
+    padding: 20px;
+}
+
+/* 标签页样式 */
+.layui-tab-card {
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.layui-tab-title {
+    background: white;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.layui-tab-title li {
+    padding: 0 25px;
+    font-size: 14px;
+}
+
+.layui-tab-title .layui-this {
+    color: #1e88e5;
+    border-bottom-color: #1e88e5;
+}
+
+.layui-tab-content {
+    background: white;
+    padding: 20px;
+    min-height: 500px;
+}
+
+/* 欢迎页面 */
+.welcome-container {
+    text-align: center;
+    padding: 80px 20px;
+    color: #666;
+}
+
+.welcome-container h2 {
+    font-size: 24px;
+    margin-bottom: 20px;
+    color: #333;
+}
+
+/* 底部信息 */
+.layui-footer {
+    background: #263445;
+    color: #e0e0e0;
+    text-align: center;
+    padding: 0;
+    line-height: 44px;
+    font-size: 13px;
+}
+
+/* 管理员专用内容 */
+.admin-only {
+    display: none;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .layui-logo {
+        font-size: 14px;
+        padding: 0 10px;
+        width: 100%;
+        text-align: center;
+    }
+    
+    .layui-header .layui-nav {
+        position: absolute;
+        top: 0;
+        right: 0;
+    }
+    
+    .layui-body {
+        padding: 10px;
+    }
+    
+    .layui-tab-content {
+        padding: 15px;
+    }
+}
+
+/* 卡片样式 */
+.card {
+    background: white;
+    border-radius: 4px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    padding: 20px;
+    margin-bottom: 20px;
+    transition: all 0.3s ease;
+}
+
+.card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.card-title {
+    font-size: 16px;
+    font-weight: 500;
+    color: #333;
+    margin-bottom: 15px;
+}
+
+/* 统计卡片 */
+.stat-card {
+    text-align: center;
+    padding: 30px 20px;
+}
+
+.stat-number {
+    font-size: 36px;
+    font-weight: 600;
+    color: #1e88e5;
+    margin-bottom: 10px;
+}
+
+.stat-label {
+    font-size: 14px;
+    color: #666;
+}
+
+/* 按钮样式 */
+.btn-primary {
+    background: #1e88e5;
+    border-color: #1e88e5;
+}
+
+.btn-primary:hover {
+    background: #1976d2;
+    border-color: #1976d2;
+}
+
+.btn-success {
+    background: #4caf50;
+    border-color: #4caf50;
+}
+
+.btn-success:hover {
+    background: #45a049;
+    border-color: #45a049;
+}
+
+/* 表格样式 */
+.data-table {
+    width: 100%;
+}
+
+.data-table th {
+    background: #f5f7fa;
+    color: #333;
+    font-weight: 500;
+}
+
+/* 表单样式 */
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-label {
+    color: #333;
+    font-weight: 500;
+}

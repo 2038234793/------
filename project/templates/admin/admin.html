@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{% endblock %} - 政企智能舆情分析报告生成智能体应用系统</title>
+    <!-- 引入LayUI CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/layui@2.8.18/dist/css/layui.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: "微软雅黑", Arial, sans-serif;
+            background-color: #f2f2f2;
+        }
+        .layui-layout-admin .layui-header {
+            background-color: #393D49;
+            border-bottom: none;
+            height: 60px;
+        }
+        .layui-layout-admin .layui-logo {
+            line-height: 60px;
+            height: 60px;
+            font-size: 18px;
+            color: #fff;
+            background-color: #009688;
+        }
+        .layui-layout-right {
+            line-height: 60px;
+        }
+        .layui-layout-right .layui-nav-item a {
+            color: #fff;
+            font-size: 14px;
+        }
+        .layui-layout-right .layui-nav-item a:hover {
+            background-color: #333;
+        }
+        .layui-side {
+            background-color: #20222A;
+            top: 60px;
+            bottom: 0;
+        }
+        .layui-side-scroll {
+            width: 100%;
+            height: 100%;
+        }
+        .layui-nav-tree {
+            background-color: transparent;
+        }
+        .layui-nav-tree .layui-nav-item a {
+            color: #fff;
+            border-left: 3px solid transparent;
+        }
+        .layui-nav-tree .layui-nav-item a:hover {
+            background-color: #1890FF;
+            border-left-color: #1890FF;
+        }
+        .layui-nav-tree .layui-nav-itemed a {
+            background-color: #1890FF;
+            border-left-color: #1890FF;
+        }
+        .layui-nav-tree .layui-nav-child {
+            background-color: #16171E;
+        }
+        .layui-nav-tree .layui-nav-child a {
+            padding-left: 45px;
+            border-left: none;
+        }
+        .layui-nav-tree .layui-nav-child a:hover {
+            background-color: #333;
+        }
+        .layui-body {
+            top: 60px;
+            padding: 20px;
+            background-color: #f0f2f5;
+        }
+        .admin-content {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 4px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        .content-header h2 {
+            margin: 0;
+            color: #333;
+            font-size: 18px;
+        }
+        .add-btn {
+            background-color: #009688;
+            border-color: #009688;
+        }
+        .add-btn:hover {
+            background-color: #00aa9a;
+            border-color: #00aa9a;
+        }
+        .search-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        @media screen and (max-width: 768px) {
+            .layui-layout-admin .layui-side {
+                left: -200px;
+            }
+            .layui-layout-admin .layui-body {
+                left: 0;
+            }
+            .content-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            .search-form {
+                flex-direction: column;
+            }
+        }
+    </style>
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <div class="layui-layout layui-layout-admin">
+        <!-- 头部导航 -->
+        <div class="layui-header">
+            <div class="layui-logo">政企智能舆情分析报告生成智能体应用系统</div>
+            <ul class="layui-nav layui-layout-right">
+                <li class="layui-nav-item">
+                    <a href="javascript:void(0);">
+                        <i class="layui-icon layui-icon-user-circle"></i>
+                        {{ current_user.real_name }}
+                    </a>
+                    <dl class="layui-nav-child">
+                        <dd><a href="javascript:void(0);" id="changePassword">修改密码</a></dd>
+                        <dd><a href="/auth/logout">退出登录</a></dd>
+                    </dl>
+                </li>
+            </ul>
+        </div>
+        
+        <!-- 侧边栏 -->
+        <div class="layui-side">
+            <div class="layui-side-scroll">
+                <ul class="layui-nav layui-nav-tree" lay-filter="test">
+                    <li class="layui-nav-item">
+                        <a href="javascript:void(0);">
+                            <i class="layui-icon layui-icon-home"></i>
+                            首页
+                        </a>
+                        <dl class="layui-nav-child">
+                            <dd><a href="/">系统首页</a></dd>
+                            <dd><a href="/admin">后台管理</a></dd>
+                        </dl>
+                    </li>
+                    <li class="layui-nav-item">
+                        <a href="javascript:void(0);">
+                            <i class="layui-icon layui-icon-user"></i>
+                            用户管理
+                        </a>
+                        <dl class="layui-nav-child">
+                            <dd {% if request.path == '/admin/users' %}class="layui-this"{% endif %}><a href="/admin/users">用户列表</a></dd>
+                            <dd {% if request.path == '/admin/roles' %}class="layui-this"{% endif %}><a href="/admin/roles">角色管理</a></dd>
+                        </dl>
+                    </li>
+                    <li class="layui-nav-item">
+                        <a href="javascript:void(0);">
+                            <i class="layui-icon layui-icon-set"></i>
+                            系统设置
+                        </a>
+                        <dl class="layui-nav-child">
+                            <dd {% if request.path == '/admin/settings' %}class="layui-this"{% endif %}><a href="/admin/settings">基本设置</a></dd>
+                        </dl>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- 主内容区 -->
+        <div class="layui-body">
+            <div class="admin-content">
+                <div class="content-header">
+                    <h2>{% block content_title %}{% endblock %}</h2>
+                    {% block content_header_actions %}{% endblock %}
+                </div>
+                
+                {% block content %}{% endblock %}
+            </div>
+        </div>
+    </div>
+
+    <!-- 引入LayUI JS -->
+    <script src="https://cdn.jsdelivr.net/npm/layui@2.8.18/dist/layui.all.js"></script>
+    <script>
+        // 初始化LayUI
+        layui.use(['element', 'layer', 'form', 'table', 'upload'], function() {
+            var element = layui.element;
+            var layer = layui.layer;
+            var form = layui.form;
+            var table = layui.table;
+            var upload = layui.upload;
+            
+            // 全局变量
+            window.layui = layui;
+            window.element = element;
+            window.layer = layer;
+            window.form = form;
+            window.table = table;
+            window.upload = upload;
+            
+            // 修改密码功能
+            document.getElementById('changePassword') && document.getElementById('changePassword').addEventListener('click', function() {
+                layer.open({
+                    type: 1,
+                    title: '修改密码',
+                    area: ['400px', '300px'],
+                    content: '<div style="padding: 20px;">' +
+                             '<div class="layui-form-item">' +
+                             '<label class="layui-form-label">旧密码</label>' +
+                             '<div class="layui-input-block">' +
+                             '<input type="password" name="old_password" placeholder="请输入旧密码" class="layui-input">' +
+                             '</div>' +
+                             '</div>' +
+                             '<div class="layui-form-item">' +
+                             '<label class="layui-form-label">新密码</label>' +
+                             '<div class="layui-input-block">' +
+                             '<input type="password" name="new_password" placeholder="请输入新密码" class="layui-input">' +
+                             '</div>' +
+                             '</div>' +
+                             '<div class="layui-form-item">' +
+                             '<label class="layui-form-label">确认密码</label>' +
+                             '<div class="layui-input-block">' +
+                             '<input type="password" name="confirm_password" placeholder="请确认新密码" class="layui-input">' +
+                             '</div>' +
+                             '</div>',
+                    btn: ['确定', '取消'],
+                    yes: function(index, layero) {
+                        var oldPassword = layero.find('input[name="old_password"]').val();
+                        var newPassword = layero.find('input[name="new_password"]').val();
+                        var confirmPassword = layero.find('input[name="confirm_password"]').val();
+                        
+                        if (!oldPassword || !newPassword || !confirmPassword) {
+                            layer.msg('请填写所有字段', {icon: 2});
+                            return;
+                        }
+                        
+                        if (newPassword !== confirmPassword) {
+                            layer.msg('两次密码输入不一致', {icon: 2});
+                            return;
+                        }
+                        
+                        fetch('/admin/change_password', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({
+                                old_password: oldPassword,
+                                new_password: newPassword,
+                                confirm_password: confirmPassword
+                            })
+                        })
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.success) {
+                                layer.msg('密码修改成功', {icon: 1});
+                                layer.close(index);
+                            } else {
+                                layer.msg(data.message || '密码修改失败', {icon: 2});
+                            }
+                        })
+                        .catch(error => {
+                            layer.msg('网络错误', {icon: 2});
+                        });
+                    }
+                });
+            });
+            
+            // 自定义事件处理
+            {% block custom_scripts %}{% endblock %}
+        });
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

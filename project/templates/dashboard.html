@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+
+{% block title %}数据仪表盘{% endblock %}
+
+{% block head %}
+    <!-- 可以在这里添加仪表盘所需的额外CSS -->
+{% endblock %}
+
+{% block content %}
+    <h1>数据仪表盘</h1>
+    <div class="row">
+        <!-- 情感分布统计 -->
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title">情感分布</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="sentimentChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 文章数量趋势 -->
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title">最近7天文章数量趋势</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="trendChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    <!-- 添加Chart.js库用于绘制图表 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // 情感分布图表
+        const sentimentCtx = document.getElementById('sentimentChart').getContext('2d');
+        const sentimentChart = new Chart(sentimentCtx, {
+            type: 'pie',
+            data: {
+                labels: ['积极', '中性', '消极'],
+                datasets: [{
+                    data: [{{ sentiment_counts.get('积极', 0) }}, {{ sentiment_counts.get('中性', 0) }}, {{ sentiment_counts.get('消极', 0) }}],
+                    backgroundColor: ['#28a745', '#ffc107', '#dc3545'],
+                    borderColor: ['#28a745', '#ffc107', '#dc3545'],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+        
+        // 文章数量趋势图表
+        const trendCtx = document.getElementById('trendChart').getContext('2d');
+        const trendChart = new Chart(trendCtx, {
+            type: 'line',
+            data: {
+                labels: ['7天前', '6天前', '5天前', '4天前', '3天前', '2天前', '昨天'],
+                datasets: [{
+                    label: '文章数量',
+                    data: [0, 0, 0, 0, 0, 0, 0], // 这里可以用实际数据填充
+                    backgroundColor: 'rgba(0, 123, 255, 0.2)',
+                    borderColor: '#007bff',
+                    borderWidth: 1,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    </script>
+{% endblock %}
